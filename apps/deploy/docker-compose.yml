@@ -1,0 +1,30 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    container_name: playbook-ledger-db
+    environment:
+      POSTGRES_DB: playbook_ledger
+      POSTGRES_USER: ledger_user
+      POSTGRES_PASSWORD: ledger_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build:
+      context: ../apps/api
+    container_name: playbook-ledger-api
+    env_file:
+      - ../apps/api/.env.example
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ../apps/api:/app
+
+volumes:
+  db_data:
